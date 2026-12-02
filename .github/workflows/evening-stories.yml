@@ -1,11 +1,14 @@
 name: Evening Stories
 
 # Re-shares the day's result Stories on Instagram in the evening (club.yml → evening_stories).
-# Two runs so it's 18:00 UK time all year: 18:01 UTC in winter, 17:01 UTC (18:01 BST) in summer.
+# Runs at 17:01 and 18:01 UTC so it's 18:00 UK time all year, plus two later tries in case GitHub starts them
+# early (before 18:00 nothing is shared, so an early run does nothing).
 on:
   schedule:
     - cron: "1 17 * * *"
     - cron: "1 18 * * *"
+    - cron: "31 19 * * *"   # extra tries: GitHub sometimes starts scheduled runs early; each Story goes out once
+    - cron: "31 21 * * *"
   workflow_dispatch:
 
 permissions:

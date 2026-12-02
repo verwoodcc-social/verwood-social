@@ -8,9 +8,9 @@ on:
     - cron: "17 8 * * *"   # a second try, in case Play-Cricket was briefly unavailable. Nothing is posted twice.
     - cron: "1 9 * * *"    # posting runs: posts wait until 10:00 UK (club.yml → posts → post_from), so in summer
     - cron: "1 10 * * *"   #   the 09:01 UTC run posts them and in winter the 10:01 UTC one does
-    - cron: "47 11 * * *"  # midday and afternoon checks for games called off (game off story only)
-    - cron: "47 13 * * *"
-    - cron: "17 16 * * *"
+    - cron: "47 11 * * *"  # midday and afternoon runs: anything still waiting goes out, and games called off.
+    - cron: "47 13 * * *"  #   GitHub sometimes starts scheduled runs hours early, so these full runs make sure
+    - cron: "17 16 * * *"  #   held posts still go out the same day. Nothing is ever posted twice.
   issues:
     types: [opened]        # a captain's report arrived (from the Microsoft Form): its result goes out (from 10:00)
   workflow_dispatch:
@@ -73,7 +73,7 @@ jobs:
       - name: Read Play-Cricket and make the graphics
         env:
           PLAYCRICKET_API_TOKEN: ${{ secrets.PLAYCRICKET_API_TOKEN }}
-          KIT_ONLY: ${{ github.event_name == 'issues' && 'matches' || (github.event.schedule == '47 11 * * *' || github.event.schedule == '47 13 * * *' || github.event.schedule == '17 16 * * *') && 'game-off' || inputs.only }}
+          KIT_ONLY: ${{ github.event_name == 'issues' && 'matches' || inputs.only }}
           KIT_TODAY: ${{ inputs.date }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m kit make

@@ -1,5 +1,9 @@
 # What's new
 
+## 1.32.2 (2 December 2026)
+
+- GitHub started the scheduled runs hours early on 2 December, so the held 10:00 posts never went out and the 18:00 Stories were skipped. The midday and afternoon Make posts runs are now full runs (anything still held goes out, as well as game-off checks), and Evening Stories has two later tries (19:31 and 21:31 UTC). Nothing is ever posted twice.
+
 ## 1.32.1 (26 November 2026)
 
 - Throwback Thursday captions include a link to the full scorecard on the club's Play-Cricket site (club.yml → throwback → scorecard_link).
