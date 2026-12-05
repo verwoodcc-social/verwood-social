@@ -842,6 +842,21 @@ def cmd_photos(args, root=C.ROOT, http=None):
     return True
 
 
+def cmd_match_info(args, root=C.ROOT, pc=None):
+    """Show how Play-Cricket records one match's result (read-only, for checking a post)."""
+    cfg = C.load(root / "club.yml")
+    pc = pc or PlayCricket(os.environ.get("PLAYCRICKET_API_TOKEN"), cfg.site_id)
+    d = pc.match_detail(args.id)
+    side = P.Side(cfg).of(d)
+    rep = Report(f"Match {args.id}")
+    keys = ("match_date", "home_team_name", "home_team_id", "home_club_name", "away_team_name", "away_team_id",
+            "away_club_name", "result", "result_description", "result_applied_to", "batted_first", "toss")
+    rep.add("```text\n" + "\n".join(f"{k}: {d.get(k)}" for k in keys) +
+            f"\nour side: {side}\nkit reads it as: {P.outcome(d, side, cfg) if side else '-'}\n```")
+    rep.write()
+    return True
+
+
 def cmd_debuts(args, root=C.ROOT, pc=None):
     """debuts build: read past scorecards to learn who has played for the club (state/debuts.json)."""
     from . import debuts as DB
@@ -1264,6 +1279,8 @@ def main(argv=None):
     ph.add_argument("action", choices=["sync", "folders", "import", "notify"])
     sub.add_parser("word-docs")
     sub.add_parser("evening-stories")
+    mi = sub.add_parser("match-info")
+    mi.add_argument("--id", required=True)
     dbp = sub.add_parser("debuts")
     dbp.add_argument("action", choices=["build"])
     tbp = sub.add_parser("throwbacks")
@@ -1294,7 +1311,7 @@ def main(argv=None):
                   "check": cmd_check, "preview": cmd_preview,
                   "news": cmd_news, "due": cmd_due,
                   "report": cmd_report, "report-issue": cmd_report_issue,
-                  "alert": cmd_alert, "resolved": cmd_resolved, "expiry": cmd_expiry, "backup": cmd_backup, "photos": cmd_photos, "word-docs": cmd_word_docs, "evening-stories": cmd_evening_stories, "top-posts": cmd_top_posts, "awards-review": cmd_awards_review, "throwbacks": cmd_throwbacks, "debuts": cmd_debuts}[args.cmd](args)
+                  "alert": cmd_alert, "resolved": cmd_resolved, "expiry": cmd_expiry, "backup": cmd_backup, "photos": cmd_photos, "word-docs": cmd_word_docs, "evening-stories": cmd_evening_stories, "top-posts": cmd_top_posts, "awards-review": cmd_awards_review, "throwbacks": cmd_throwbacks, "debuts": cmd_debuts, "match-info": cmd_match_info}[args.cmd](args)
     except (C.ConfigError, PlayCricketError, MetaError, GitHubError) as e:
         rep = Report("Something needs attention")
         rep.add(f"❌ {e}")

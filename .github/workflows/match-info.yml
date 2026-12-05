@@ -1,0 +1,31 @@
+name: Match info
+
+# Read-only: shows how Play-Cricket records one match's result and how the kit reads it (for checking a post).
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Play-Cricket match id (the number in the scorecard link)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Show the result
+        env:
+          PLAYCRICKET_API_TOKEN: ${{ secrets.PLAYCRICKET_API_TOKEN }}
+          ID: ${{ inputs.id }}
+        run: python -m kit match-info --id "$ID"
