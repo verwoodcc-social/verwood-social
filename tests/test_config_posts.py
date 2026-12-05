@@ -207,3 +207,17 @@ def test_evening_stories_reshare_once(club_root, monkeypatch):
     assert sent == ["https://raw.githubusercontent.com/o/r/abc/posts/2026-11-12/match-1-story.jpg"]
     cmd_evening_stories(None, club_root, meta=meta, sha="abc", now=late, repo="o/r")
     assert len(sent) == 1 and load_state(club_root)["evening_stories"]["match-1"] == "2026-11-12"
+
+
+def test_conceded_by_who(verwood):
+    from kit.posts import outcome
+    m = {"home_team_id": "422690", "home_club_name": "Lions Youth CC", "away_team_id": "398317",
+         "away_club_name": "Verwood CC", "result": "CON", "result_applied_to": "398317",
+         "result_description": "Lions Youth CC - Under 14's Thunder Indoor - Conceded"}
+    assert outcome(m, "away", verwood) == ("W", "Won: opposition conceded")
+    m.update(result_description="Verwood CC - U14 Indoor - Conceded", result_applied_to="422690")
+    assert outcome(m, "away", verwood) == ("L", "Lost: conceded")
+    m.update(result_description="", result_applied_to="398317")              # no description: who it's given to
+    assert outcome(m, "away", verwood)[0] == "W"
+    m.update(result_applied_to="")
+    assert outcome(m, "away", verwood) == ("N", "Conceded")

@@ -1,5 +1,9 @@
 # What's new
 
+## 1.32.3 (5 December 2026)
+
+- Fix: a conceded match was shown as a neutral "Conceded". The kit now checks who conceded (Play-Cricket's result description, or else who the result is given to): the opposition conceding is a win ("Won: opposition conceded"), Verwood conceding a loss ("Lost: conceded"). Actions → Match info shows how any match's result is recorded.
+
 ## 1.32.2 (2 December 2026)
 
 - GitHub started the scheduled runs hours early on 2 December, so the held 10:00 posts never went out and the 18:00 Stories were skipped. The midday and afternoon Make posts runs are now full runs (anything still held goes out, as well as game-off checks), and Evening Stories has two later tries (19:31 and 21:31 UTC). Nothing is ever posted twice.

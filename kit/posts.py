@@ -11,7 +11,7 @@ WIN_CODES = {"W", "WT", "TW", "DLW", "W-", "WCN"}
 LOSS_CODES = {"L", "LT", "TL", "LOL", "DLL"}
 DRAW_CODES = {"D", "WD", "LD", "ED"}
 NEUTRAL = {"T": ("T", "Match tied"), "A": ("A", "Abandoned"), "C": ("C", "Cancelled"),
-           "CON": ("N", "Conceded"), "N": ("N", "No result"), "NR": ("N", "No result"),
+           "N": ("N", "No result"), "NR": ("N", "No result"),
            "ABN": ("A", "Abandoned")}
 NOT_OUT = {"not out", "retired not out", "retired hurt", "retired", "absent hurt"}
 NO_NAME = {"", "unsure", "unknown", "extras"}
@@ -135,6 +135,8 @@ def outcome(m, side, cfg):
     us, them = str(m.get(f"{side}_team_id")), str(m.get(f"{_other(side)}_team_id"))
     r = str(m.get("result") or "").strip().upper()
     applied = str(m.get("result_applied_to") or "").strip()
+    if r == "CON":
+        return conceded(m, side, us, them, applied)
     if r in NEUTRAL:
         return NEUTRAL[r]
     if r in DRAW_CODES:
@@ -146,6 +148,22 @@ def outcome(m, side, cfg):
         code = "W" if winner == us else "L"
         return code, ("Won" if code == "W" else "Lost") + margin(m, winner, us, them, side, cfg)
     return "P", "Result to follow"
+
+
+def conceded(m, side, us, them, applied):
+    """A conceded match: who conceded decides it. Play-Cricket names the conceding team in result_description
+    ("Lions Youth CC - Under 14's Thunder Indoor - Conceded") and gives result_applied_to to the other team."""
+    desc = _norm(m.get("result_description"))
+    our_club, their_club = _norm(m.get(f"{side}_club_name")), _norm(m.get(f"{_other(side)}_club_name"))
+    they = bool(their_club) and desc.startswith(their_club) and not (our_club and desc.startswith(our_club))
+    we = bool(our_club) and desc.startswith(our_club) and not they
+    if not (they or we) and applied in (us, them):
+        they, we = applied == us, applied == them
+    if they:
+        return "W", "Won: opposition conceded"
+    if we:
+        return "L", "Lost: conceded"
+    return "N", "Conceded"
 
 
 def margin(m, winner, us, them, side, cfg):
