@@ -316,10 +316,22 @@ def cmd_announce(args, root=C.ROOT, gh=None, meta=None, now=None):
     auto = cfg["posts"]["approval"] == "automatic"
     opened = []
     hold = hold_until(cfg, now)
+    try:
+        known = gh.posted_keys()  # safety net: never post anything that already has a record
+    except Exception as e:  # noqa: BLE001 — the check must never stop posting
+        log.warning("Couldn't check earlier post records: %s", e)
+        known = {}
     for p in pending:
         if hold and not p.get("stories_only"):
             rep.add(f"- ⏰ **{p['title']}** is ready and goes out at {cfg['posts']['post_from']} "
                     f"(club.yml → posts → post_from).")
+            continue
+        dup = next((known[k] for k in [p["key"]] + list(p.get("also_keys") or []) if k in known), None)
+        if dup:
+            for k in [p["key"]] + list(p.get("also_keys") or []):
+                state["posted"].setdefault(k, {"issue": dup, "made": date.today().isoformat(), "found": True})
+            save_state(root, state)
+            rep.add(f"- ⏭️ **{p['title']}** already has a record (#{dup}), so it wasn't posted again.")
             continue
         urls = [raw_url(gh.repo, args.sha, f) for f in p["files"]]
         story_urls = [raw_url(gh.repo, args.sha, f) for f in p.get("story_files", [])]

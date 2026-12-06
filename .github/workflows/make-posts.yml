@@ -85,7 +85,7 @@ jobs:
           date -u +%FT%TZ > state/last_run.txt   # keeps the schedule active out of season
           git add posts state
           git diff --cached --quiet || git commit -m "Post images $(date -u +%F)"
-          git pull --rebase --quiet && git push --quiet
+          for i in 1 2 3 4 5; do git pull --rebase --quiet && git push --quiet && break; [ $i = 5 ] && exit 1; echo "Saving to GitHub failed, trying again ($i)"; sleep $((i*15)); done
 
       - name: Open approval issues (or post, if approval is automatic)
         env:
@@ -131,7 +131,7 @@ jobs:
         if: always()
         run: |
           git add state
-          git diff --cached --quiet || (git commit -m "Update posted list" && git pull --rebase --quiet && git push --quiet)
+          git diff --cached --quiet || (git commit -m "Update posted list" && for i in 1 2 3 4 5; do git pull --rebase --quiet && git push --quiet && break; [ $i = 5 ] && exit 1; echo "Saving to GitHub failed, trying again ($i)"; sleep $((i*15)); done)
 
       - name: Email the committee if something went wrong
         if: failure()

@@ -1,5 +1,10 @@
 # What's new
 
+## 1.33.0 (6 December 2026)
+
+- Saving to GitHub (the posted list, post images and other saved state) is retried up to 5 times if GitHub refuses it.
+- Safety net against double posts: before posting, the kit checks its own post records from the last 3 weeks; anything that already has one is skipped (and added back to the posted list). To post something again on purpose, close its old record as "Not planned" and remove its key from state/posted.json.
+
 ## 1.32.3 (5 December 2026)
 
 - Fix: a conceded match was shown as a neutral "Conceded". The kit now checks who conceded (Play-Cricket's result description, or else who the result is given to): the opposition conceding is a win ("Won: opposition conceded"), Verwood conceding a loss ("Lost: conceded"). Actions → Match info shows how any match's result is recorded.

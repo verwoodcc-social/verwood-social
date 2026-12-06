@@ -297,3 +297,54 @@ def test_old_images_are_cleared(club_root):
     (club_root / "posts/samples").mkdir()
     R.clear_old_images(club_root, R.date(2026, 10, 26))
     assert sorted(p.name for p in (club_root / "posts").iterdir()) == ["2026-10-20", "samples"]
+
+
+def test_lost_posted_list_never_posts_twice(club_root):
+    from types import SimpleNamespace
+    from kit.review import GitHub, MARK
+
+    class GH(FakeGitHub):
+        def posted_keys(self):
+            out = {}
+            for n, i in self.issues.items():
+                meta = json.loads(MARK.search(i["body"]).group(1))
+                for k in [meta["key"]] + meta.get("also", []):
+                    out[k] = n
+            return out
+
+    gh = GH()
+    args = Namespace(today="2026-10-26", only="matches")
+    R.cmd_make(args, root=club_root, pc=pc(), renderer=FakeRenderer())
+    assert R.cmd_announce(Namespace(sha="abc"), root=club_root, gh=gh) == [1]
+    (club_root / "state/posted.json").write_text(json.dumps({"posted": {}}))   # the save was lost
+    R.cmd_make(args, root=club_root, pc=pc(), renderer=FakeRenderer())
+    assert R.cmd_announce(Namespace(sha="abc"), root=club_root, gh=gh) == []   # found its record: skipped
+    assert json.loads((club_root / "state/posted.json").read_text())["posted"]["match-7758947"]["issue"] == 1
+
+
+def test_posted_keys_reads_records_and_ignores_not_planned():
+    import json as J
+    from kit.review import GitHub
+
+    def issue(n, key, reason=None, also=()):
+        meta = {"key": key, "also": list(also), "sample": False}
+        return {"number": n, "state_reason": reason, "body": f"x <!-- csk-post {J.dumps(meta)} -->"}
+
+    class Resp:
+        status_code, content = 200, b"1"
+
+        def __init__(self, data):
+            self.data = data
+
+        def json(self):
+            return self.data
+
+    class S:
+        headers = {}
+
+        def request(self, method, url, **kw):
+            return Resp([issue(5, "match-1"), issue(6, "match-2", "not_planned"),
+                         issue(7, "results-x", also=["match-3", "match-4"])])
+
+    gh = GitHub(token="t", repo="o/r", session=S())
+    assert gh.posted_keys() == {"match-1": 5, "results-x": 7, "match-3": 7, "match-4": 7}

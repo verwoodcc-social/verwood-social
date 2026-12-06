@@ -70,7 +70,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add posts/samples
           git diff --cached --quiet || git commit -m "Sample graphics"
-          git pull --rebase --quiet && git push --quiet
+          for i in 1 2 3 4 5; do git pull --rebase --quiet && git push --quiet && break; [ $i = 5 ] && exit 1; echo "Saving to GitHub failed, trying again ($i)"; sleep $((i*15)); done
 
       - name: Open a preview issue
         if: hashFiles('.kit-pending.json') != ''

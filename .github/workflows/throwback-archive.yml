@@ -56,4 +56,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in state/throwbacks.json state/debuts.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || git commit -m "Throwback archive $(date -u +%F)"
-          git pull --rebase --quiet && git push --quiet
+          for i in 1 2 3 4 5; do git pull --rebase --quiet && git push --quiet && break; [ $i = 5 ] && exit 1; echo "Saving to GitHub failed, trying again ($i)"; sleep $((i*15)); done

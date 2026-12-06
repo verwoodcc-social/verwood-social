@@ -50,6 +50,35 @@ class GitHub:
     def create_issue(self, title, body, labels=("social-post",)):
         return self._req("POST", "issues", json={"title": title, "body": body, "labels": list(labels)})
 
+    def posted_keys(self, days=21):
+        """{post key: issue number} for posts the kit has opened records for recently, from the records themselves
+        (a safety net in case the saved "posted" list is ever lost or not saved). A record closed as
+        "not planned" doesn't count: that's how a deleted post is marked so it can be posted again."""
+        from datetime import datetime, timedelta, timezone
+        since = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out = {}
+        for page in (1, 2, 3):
+            items = self._req("GET", "issues", params={"state": "all", "labels": "social-post", "since": since,
+                                                       "per_page": 100, "page": page})
+            for i in items:
+                if i.get("state_reason") == "not_planned" or "pull_request" in i:
+                    continue
+                m = MARK.search(i.get("body") or "")
+                if not m:
+                    continue
+                try:
+                    meta = json.loads(m.group(1))
+                except ValueError:
+                    continue
+                if meta.get("sample"):
+                    continue
+                for k in [meta.get("key")] + list(meta.get("also") or []):
+                    if k:
+                        out.setdefault(k, i["number"])
+            if len(items) < 100:
+                break
+        return out
+
     def open_issues(self, label):
         return [i for i in self._req("GET", "issues", params={"state": "open", "labels": label, "per_page": 100})
                 if "pull_request" not in i]
@@ -86,6 +115,8 @@ def issue_body(post, image_urls, networks, sample=False, story_urls=(), reminder
             f'<img src="{u}" width="240" alt="Story frame {i}">' for i, u in enumerate(story_urls, 1))
     meta = {"key": post["key"], "kind": post["kind"], "images": image_urls, "networks": list(networks),
             "sample": sample, "stories": list(story_urls)}
+    if post.get("also_keys"):
+        meta["also"] = list(post["also_keys"])  # the results grouped into this post
     if post.get("post_on"):
         meta["post_on"] = post["post_on"]
     if reminder_url and post.get("reminder_date"):
