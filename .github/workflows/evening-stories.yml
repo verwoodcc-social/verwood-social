@@ -10,9 +10,12 @@ on:
     - cron: "31 19 * * *"   # extra tries: GitHub sometimes starts scheduled runs early; each Story goes out once
     - cron: "31 21 * * *"
   workflow_dispatch:
+  issues:
+    types: [opened]   # "Run evening Stories" opened by the club's Power Automate timer at 18:00
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: cricket-social-kit
@@ -20,7 +23,10 @@ concurrency:
 
 jobs:
   stories:
-    if: github.repository != 'verwoodcc-social/cricket-social-kit'
+    if: >-
+      github.repository != 'verwoodcc-social/cricket-social-kit' &&
+      (github.event_name != 'issues' ||
+       (startsWith(github.event.issue.title, 'Run evening Stories') && github.event.issue.author_association == 'OWNER'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,3 +54,12 @@ jobs:
           git add state
           git diff --cached --quiet || git commit -m "Evening Stories $(date -u +%F)"
           for i in 1 2 3 4 5; do git pull --rebase --quiet && git push --quiet && break; [ $i = 5 ] && exit 1; echo "Saving to GitHub failed, trying again ($i)"; sleep $((i*15)); done
+
+      - name: Close the "Run evening Stories" timer issue
+        if: always() && github.event_name == 'issues'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue close ${{ github.event.issue.number }} --repo "$GITHUB_REPOSITORY" --reason completed \
+            --comment "Run done: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

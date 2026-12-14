@@ -12,7 +12,8 @@ on:
     - cron: "47 13 * * *"  #   GitHub sometimes starts scheduled runs hours early, so these full runs make sure
     - cron: "17 16 * * *"  #   held posts still go out the same day. Nothing is ever posted twice.
   issues:
-    types: [opened]        # a captain's report arrived (from the Microsoft Form): its result goes out (from 10:00)
+    types: [opened]        # a captain's report arrived (from the Microsoft Form): its result goes out (from 10:00);
+                           # or "Run posts…" opened by the club's Power Automate timer: a full run, on time
   workflow_dispatch:
     inputs:
       only:
@@ -38,7 +39,8 @@ jobs:
     # Only runs in clubs' own copies, not in the template itself.
     if: >-
       github.repository != 'verwoodcc-social/cricket-social-kit' &&
-      (github.event_name != 'issues' || startsWith(github.event.issue.title, 'Captain'))
+      (github.event_name != 'issues' || startsWith(github.event.issue.title, 'Captain') ||
+       (startsWith(github.event.issue.title, 'Run posts') && github.event.issue.author_association == 'OWNER'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -73,7 +75,7 @@ jobs:
       - name: Read Play-Cricket and make the graphics
         env:
           PLAYCRICKET_API_TOKEN: ${{ secrets.PLAYCRICKET_API_TOKEN }}
-          KIT_ONLY: ${{ github.event_name == 'issues' && 'matches' || inputs.only }}
+          KIT_ONLY: ${{ github.event_name == 'issues' && startsWith(github.event.issue.title, 'Captain') && 'matches' || inputs.only }}
           KIT_TODAY: ${{ inputs.date }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m kit make
@@ -161,3 +163,12 @@ jobs:
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
           ALERT_KEY: "make-posts"
         run: python -m kit resolved --key "$ALERT_KEY"
+
+      - name: Close the "Run posts" timer issue
+        if: always() && github.event_name == 'issues' && startsWith(github.event.issue.title, 'Run posts')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue close ${{ github.event.issue.number }} --repo "$GITHUB_REPOSITORY" --reason completed \
+            --comment "Run done: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
