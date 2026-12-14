@@ -1,5 +1,9 @@
 # What's new
 
+## 1.34.0 (14 December 2026)
+
+- The kit can be started on time from outside GitHub: an issue titled "Run posts…" (opened by the club's own account, e.g. from a Power Automate scheduled flow) starts a full Make posts run, and "Run evening Stories…" starts Evening Stories. The issue is closed when the run finishes. GitHub's own schedule stays as a backup; nothing is posted twice.
+
 ## 1.33.0 (6 December 2026)
 
 - Saving to GitHub (the posted list, post images and other saved state) is retried up to 5 times if GitHub refuses it.
