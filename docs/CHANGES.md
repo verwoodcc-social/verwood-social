@@ -1,5 +1,12 @@
 # What's new
 
+## 1.36.0 (17 December 2026)
+
+- Match photos behind a graphic (results, debuts, milestones) and photo-led results now show the whole photo, not a zoomed-in crop: a blurred copy of it fills the space around it.
+- Mums & daughters games no longer count as someone's first game for the club (club.yml → debuts → exclude_teams), so a player's first proper game gets its debut post.
+- Actions → Throwback archive has a "Rebuild the debut history from scratch" option (needed after changing debuts → exclude_teams). The old history is only replaced once every season has been read.
+- Actions → Make posts → "debuts" checks yesterday's games again, including ones already posted, for a debut that was missed, and posts it.
+
 ## 1.35.0 (17 December 2026)
 
 - Results with a photo from the game now keep the usual graphic (score, top batting and bowling) with the photo darkened behind it, like the debut posts, instead of the photo being the whole post (club.yml → photo_results → style: background; use lead for the old look). Junior teams keep the photo-led look, which shows no names on the graphic. "From the game" follow-up posts are unchanged.

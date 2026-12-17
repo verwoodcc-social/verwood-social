@@ -12,6 +12,10 @@ on:
         description: "Most scorecards to read this time (empty = all)"
         type: string
         default: ""
+      fresh_debuts:
+        description: "Rebuild the debut history from scratch (after changing debuts → exclude_teams)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -47,7 +51,8 @@ jobs:
         if: always()
         env:
           PLAYCRICKET_API_TOKEN: ${{ secrets.PLAYCRICKET_API_TOKEN }}
-        run: python -m kit debuts build
+          FRESH: ${{ inputs.fresh_debuts && 'yes' || '' }}
+        run: python -m kit debuts build ${FRESH:+--fresh}
 
       - name: Save the archive
         if: always()

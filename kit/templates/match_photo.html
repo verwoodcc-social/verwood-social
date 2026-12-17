@@ -2,7 +2,8 @@
 <html class="{{ 'story' if story }}"><head><meta charset="utf-8"><style>{{ css|safe }}
 .card.pl { padding: 0; background: var(--navy-deep); }
 .card.pl::before { display: none; }
-.pl-photo { position: absolute !important; inset: 0; background-size: cover; background-position: 50% 35%; }
+.pl-photo { position: absolute !important; inset: 0; background-size: contain; background-repeat: no-repeat; background-position: 50% 30%; }
+.pl-fill { position: absolute !important; inset: -60px; background-size: cover; background-position: center; filter: blur(36px) brightness(.7); }
 .pl-shade { position: absolute !important; inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(5,12,40,.82) 72%, rgba(5,12,40,.96) 100%); }
 .pl-top { position: absolute !important; top: 48px; left: 56px; right: 56px; display: flex; align-items: center; gap: 20px; }
@@ -26,6 +27,7 @@
 </style></head>
 <body>
 <div class="card pl">
+  <div class="pl-fill" style="background-image:url('{{ lead }}')"></div>
   <div class="pl-photo" style="background-image:url('{{ lead }}')"></div>
   <div class="pl-shade"></div>
   <div class="pl-top">

@@ -87,7 +87,11 @@ body {
   background: linear-gradient(160deg, var(--overlay-top) 0%, var(--overlay-mid) 50%, var(--overlay-bottom) 100%); }
 .card.has-photo { background: var(--navy-ink); }
 .card.has-photo::before { display: none; }
-.card > :not(.photo) { z-index: 1; }
+/* Match photos show the whole picture: a blurred copy fills the space around it */
+.photo-fill { position: absolute !important; inset: -60px; z-index: 0; background-size: cover; background-position: center;
+  filter: blur(36px) brightness(.7); }
+.photo.photo-full { background-size: contain; background-repeat: no-repeat; background-position: 50% 100%; }
+.card > :not(.photo):not(.photo-fill) { z-index: 1; }
 .has-photo .row { background: rgba(0,0,0,.34); border-color: rgba(255,255,255,.18); backdrop-filter: blur(6px); }
 .has-photo .side:not(.us) { background: rgba(0,0,0,.34); backdrop-filter: blur(6px); }
 .has-photo .title, .has-photo .verdict { text-shadow: 0 3px 18px rgba(0,0,0,.35); }

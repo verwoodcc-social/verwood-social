@@ -283,7 +283,7 @@ debuts:
   club_debuts: true
   adult_debuts: true
   first_season: 2016
-  exclude_teams: ""
+  exclude_teams: '\bMums\b'   # mums & daughters games don't count as a first game, and get no debut post (17 Dec 2026)
   max_per_match: 4
 
 # Photo-led results: when a photo from the game is in the team's own folder in the photo store (added on the day

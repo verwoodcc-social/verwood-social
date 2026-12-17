@@ -81,9 +81,11 @@ def record(cfg, data, detail):
     return team, d
 
 
-def build(cfg, pc, root, today, pause=0.3, sleep=time.sleep):
-    """Read every scorecard from first_season not yet read. Returns how many were read."""
-    data = load(root)
+def build(cfg, pc, root, today, pause=0.3, sleep=time.sleep, fresh=False):
+    """Read every scorecard from first_season not yet read. Returns how many were read.
+    fresh=True starts again from nothing (e.g. after debuts → exclude_teams changes) and only replaces
+    state/debuts.json once every season has been read, so debut posts carry on meanwhile."""
+    data = {"players": {}, "checked": [], "built": False} if fresh else load(root)
     checked = set(data["checked"])
     side_of = P.Side(cfg)
     n = 0
@@ -92,6 +94,8 @@ def build(cfg, pc, root, today, pause=0.3, sleep=time.sleep):
             matches = pc.season_results(season)
         except PlayCricketError as e:
             log.warning("season %s: %s", season, e)
+            if fresh:
+                raise  # keep the old history rather than half a new one
             return n  # try again next time; don't mark the history complete
         for m in matches:
             mid = str(m["id"])
@@ -107,12 +111,15 @@ def build(cfg, pc, root, today, pause=0.3, sleep=time.sleep):
                 record(cfg, data, pc.match_detail(mid))
             except PlayCricketError as e:
                 log.warning("match %s: %s", mid, e)
+                if fresh:
+                    raise  # a gap could mean false debuts later: keep the old history instead
                 continue
             checked.add(mid)
             n += 1
             if pause:
                 sleep(pause)
-        save(root, data)
+        if not fresh:
+            save(root, data)
     data["built"] = True
     save(root, data)
     return n

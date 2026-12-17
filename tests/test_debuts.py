@@ -47,3 +47,37 @@ def test_no_posts_until_history_built_and_none_for_junior_games(verwood, club_ro
     data["built"] = True
     det = detail(6, "17/05/2026", "Under 11", [("55", "Little One", 3)])
     assert D.debut_posts(verwood, club_root, data, det, P.match_card(verwood, det)) == []   # junior game
+
+
+def test_mums_games_dont_count(verwood, club_root):
+    verwood["debuts"].update(enabled=True, exclude_teams=r"\bMums\b")
+    data = D.load(club_root)
+    D.record(verwood, data, detail(7, "10/07/2025", "Verwood Mums", [("66", "Ali Mum", 5)]))
+    assert "66" not in data["players"]
+    data["built"] = True
+    det = detail(8, "16/12/2026", "Women's Softball Indoor B", [("66", "Ali Mum", 12)])
+    posts = D.debut_posts(verwood, club_root, data, det, P.match_card(verwood, det))
+    assert [p["key"] for p in posts] == ["debut-66"] and posts[0]["data"]["label"] == "Club debut"
+
+
+def test_fresh_build_replaces_history_only_when_complete(verwood, club_root):
+    import json
+    import pytest
+    from kit.playcricket import PlayCricketError
+    verwood["debuts"].update(enabled=True, first_season=2026)
+    (club_root / D.FILE).parent.mkdir(parents=True, exist_ok=True)
+    (club_root / D.FILE).write_text(json.dumps({"players": {"1": {"a": "2020-01-01"}}, "checked": ["x"], "built": True}))
+
+    class Down:
+        def season_results(self, season):
+            raise PlayCricketError("blocked")
+    with pytest.raises(PlayCricketError):
+        D.build(verwood, Down(), club_root, date(2026, 12, 17), fresh=True)
+    assert D.load(club_root)["players"] == {"1": {"a": "2020-01-01"}}   # old history kept
+
+    class Empty:
+        def season_results(self, season):
+            return []
+    D.build(verwood, Empty(), club_root, date(2026, 12, 17), fresh=True)
+    d = D.load(club_root)
+    assert d["players"] == {} and d["built"] is True

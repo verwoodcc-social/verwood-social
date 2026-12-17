@@ -78,6 +78,8 @@ def due_jobs(cfg, today, only=None):
         jobs.append("roundup")
     if p["match_results"]["enabled"] and only in (None, "matches"):
         jobs.append("matches")
+    if only == "debuts":
+        jobs.append("debuts")  # by hand: yesterday's games checked again for debuts that were missed
     if cfg["matchday"]["enabled"] and only in (None, "matchday"):
         jobs.append("matchday")
     from .awards import due as aw_due
@@ -230,12 +232,22 @@ def cmd_make(args, root=C.ROOT, pc=None, renderer=None, gh=None, now=None):
             notes += waits
         except GitHubError as e:
             notes.append(f"Captain's reports not checked: {e}")
-    if "matches" in jobs and cfg["debuts"]["enabled"]:
+    if ("matches" in jobs or "debuts" in jobs) and cfg["debuts"]["enabled"]:
         from . import debuts as DB
         from .milestones import PhotoStore
         dd = DB.load(root)
         ps = PhotoStore(root / "player-photos")
-        for mp_ in [p for p in made if p["kind"] == "match" and p.get("match_id")]:
+        games = [p for p in made if p["kind"] == "match" and p.get("match_id")]
+        if "debuts" in jobs:  # check yesterday's games again, even those already posted, for missed debuts
+            games, _ = P.match_posts(cfg, pc, today, set(), photos=ps)
+            games = [p for p in games if p.get("match_id")]
+            for mp_ in games:  # their scorecards are already in the history: look at it as it was before
+                for pid, _n in DB.players_in(cfg, pc.match_detail(mp_["match_id"])):
+                    rec = dd["players"].get(pid) or {}
+                    for k in ("a", "j"):
+                        if rec.get(k) == mp_["data"]["date_obj"].isoformat():
+                            rec.pop(k)
+        for mp_ in games:
             try:
                 detail = pc.match_detail(mp_["match_id"])
             except PlayCricketError as e:
@@ -875,7 +887,7 @@ def cmd_debuts(args, root=C.ROOT, pc=None):
     cfg = C.load(root / "club.yml")
     rep = Report("Debut history")
     pc = pc or PlayCricket(os.environ.get("PLAYCRICKET_API_TOKEN"), cfg.site_id)
-    n = DB.build(cfg, pc, root, today_for(cfg))
+    n = DB.build(cfg, pc, root, today_for(cfg), fresh=getattr(args, "fresh", False))
     d = DB.load(root)
     adults = sum(1 for r in d["players"].values() if r.get("a"))
     rep.add(f"✅ Read {n} new scorecard(s). {len(d['players'])} players known ({adults} have played adult cricket). "
@@ -1271,7 +1283,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")
     m.add_argument("--today")
-    m.add_argument("--only", choices=["fixtures", "roundup", "matches", "matchday", "game-off", "throwback", "countdown", "award-week", "award-month", "leaderboards", "tables", "season",
+    m.add_argument("--only", choices=["fixtures", "roundup", "matches", "debuts", "matchday", "game-off", "throwback", "countdown", "award-week", "award-month", "leaderboards", "tables", "season",
                                          "season-fixtures", "all-due"])
     a = sub.add_parser("announce")
     a.add_argument("--sha", required=True)
@@ -1295,6 +1307,7 @@ def main(argv=None):
     mi.add_argument("--id", required=True)
     dbp = sub.add_parser("debuts")
     dbp.add_argument("action", choices=["build"])
+    dbp.add_argument("--fresh", action="store_true", help="read every season again from scratch")
     tbp = sub.add_parser("throwbacks")
     tbp.add_argument("action", choices=["build"])
     tbp.add_argument("--limit", type=int, default=None, help="at most this many scorecards this time")

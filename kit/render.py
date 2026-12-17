@@ -70,6 +70,7 @@ def _common(cfg, kind, data=None):
     return {
         "css": _css(cfg), "badge": _data_uri(cfg.badge_path(), max_px=400),
         "photo": _data_uri(photo, max_px=1600) if photo else "",
+        "photo_full": bool(bg and Path(bg).exists()),  # a match photo: show all of it, not cropped to fill
         "club": {"name": cfg["club"]["name"], "short_name": cfg.short_name,
                  "handle": cfg["club"].get("handle", ""), "website": cfg["club"].get("website", "")},
         "sponsor": {"logo": _data_uri(sponsor_logo, max_px=600) if sponsor_logo else "",
