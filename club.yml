@@ -292,7 +292,7 @@ debuts:
 # No player names on the graphic; the caption keeps its usual "top-scored with" line (decided 13 November 2026).
 photo_results:
   enabled: true
-  style: background         # background: game photo darkened behind the usual result graphic (like debuts); lead: photo is the post. Junior teams always use lead.
+  style: lead               # lead: the whole photo at the top, with top batting and bowling and the score below (adult teams; junior teams show no names). background: photo darkened behind the usual graphic.
   days_after: 3
   follow_up: true
   photos_from: "2026-11-14"   # photos added before this (the bulk import) never lead a result

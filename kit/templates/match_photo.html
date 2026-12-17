@@ -24,9 +24,20 @@
 .story .pl-foot { bottom: 120px; }
 .story .pl-sum { font-size: 72px; }
 .story .pl-top { top: 120px; }
+/* With top batting and bowling (adult teams): the photo sits whole at the top, the players below it */
+.pl.pp .pl-photo { inset: auto; top: 170px; left: 0; right: 0; height: 600px; background-position: 50% 50%; }
+.pl.pp .pl-shade { background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 52%, rgba(5,12,40,.86) 60%, rgba(5,12,40,.97) 100%); }
+.pl-perf { position: absolute !important; left: 56px; right: 56px; bottom: 400px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.pl-perf h3 { font-size: 20px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--silver-dim); margin-bottom: 6px; }
+.pl-perf .p { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1.5px solid rgba(219,226,234,.16); }
+.pl-perf .n { font-weight: 700; font-size: 26px; }
+.pl-perf .f { font-weight: 900; font-size: 32px; }
+.story .pl.pp .pl-photo { top: 300px; height: 900px; }
+.story .pl-perf { bottom: 520px; }
 </style></head>
 <body>
-<div class="card pl">
+{% set perf = show.top_performers and not m.junior and m.show_names and (m.top_batting or m.top_bowling) %}
+<div class="card pl {{ 'pp' if perf }}">
   <div class="pl-fill" style="background-image:url('{{ lead }}')"></div>
   <div class="pl-photo" style="background-image:url('{{ lead }}')"></div>
   <div class="pl-shade"></div>
@@ -34,6 +45,14 @@
     <img class="badge" src="{{ badge }}">
     <div><div class="club">{{ club.name }}</div><div class="sub">{{ m.team }} · {{ m.date }}</div></div>
   </div>
+  {% if perf %}
+  <div class="pl-perf">
+    <div>{% if m.top_batting %}<h3>Top batting</h3>
+      {% for p in m.top_batting[:2] %}<div class="p"><div class="n">{{ p.name }}</div><div class="f">{{ p.figures }}</div></div>{% endfor %}{% endif %}</div>
+    <div>{% if m.top_bowling %}<h3>Top bowling</h3>
+      {% for p in m.top_bowling[:2] %}<div class="p"><div class="n">{{ p.name }}</div><div class="f">{{ p.figures }}</div></div>{% endfor %}{% endif %}</div>
+  </div>
+  {% endif %}
   <div class="pl-banner">
     <div class="pl-sum">{{ m.summary }}</div>
     <div class="pl-scores">

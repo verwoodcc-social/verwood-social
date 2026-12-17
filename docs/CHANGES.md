@@ -1,5 +1,9 @@
 # What's new
 
+## 1.37.0 (17 December 2026)
+
+- Results with a photo from the game: the whole photo at the top, then top batting and bowling (two each) and the score, so the photo isn't covered. Adult teams only; junior teams keep no names on the graphic. This is now the club's setting (photo_results → style: lead) instead of the darkened background.
+
 ## 1.36.1 (17 December 2026)
 
 - Fix: a new player whose surname and first initial matched someone in the CricketStatz history (e.g. Alison Richmond and Adam Richmond, "Richmond A") was taken as having played before, so got no debut post. A CricketStatz name already linked to a Play-Cricket player (careers/links.csv) now only counts for that player.
