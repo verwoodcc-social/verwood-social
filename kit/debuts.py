@@ -127,8 +127,11 @@ def build(cfg, pc, root, today, pause=0.3, sleep=time.sleep, fresh=False):
 
 def _known_before(root):
     """Play-Cricket ids and name keys of players in the CricketStatz history (they've played before)."""
-    ids = set(load_links(root))
-    keys = {b["key"] for b in load_baseline(root).values()}
+    links = load_links(root)
+    ids, linked = set(links), set(links.values())
+    # A CricketStatz player already linked to a Play-Cricket id is that person, so their name key
+    # (surname + initial) mustn't also cover someone else, e.g. "Richmond A" is Adam, not Alison.
+    keys = {b["key"] for cid, b in load_baseline(root).items() if cid not in linked and b["name"] not in linked}
     return ids, keys
 
 

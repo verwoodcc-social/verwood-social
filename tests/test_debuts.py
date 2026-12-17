@@ -81,3 +81,15 @@ def test_fresh_build_replaces_history_only_when_complete(verwood, club_root):
     D.build(verwood, Empty(), club_root, date(2026, 12, 17), fresh=True)
     d = D.load(club_root)
     assert d["players"] == {} and d["built"] is True
+
+
+def test_linked_cricketstatz_name_doesnt_cover_someone_else(verwood, club_root):
+    (club_root / "careers").mkdir(exist_ok=True)
+    (club_root / "careers/baseline.csv").write_text("id,name,team,matches,runs,wickets,catches,keeping_catches\n"
+                                                    "Richmond A,Richmond A,3rd XI,223,3914,70,81,40\n")
+    (club_root / "careers/links.csv").write_text("play_cricket,name,cricketstatz,notes\n6671551,Adam Richmond,Richmond A,\n")
+    verwood["debuts"].update(enabled=True)
+    data = D.load(club_root)
+    data["built"] = True
+    det = detail(9, "16/12/2026", "Women's Softball Indoor B", [("77", "Alison Richmond", 9), ("6671551", "Adam Richmond", 1)])
+    assert [p["key"] for p in D.debut_posts(verwood, club_root, data, det, P.match_card(verwood, det))] == ["debut-77"]

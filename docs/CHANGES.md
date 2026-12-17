@@ -1,5 +1,9 @@
 # What's new
 
+## 1.36.1 (17 December 2026)
+
+- Fix: a new player whose surname and first initial matched someone in the CricketStatz history (e.g. Alison Richmond and Adam Richmond, "Richmond A") was taken as having played before, so got no debut post. A CricketStatz name already linked to a Play-Cricket player (careers/links.csv) now only counts for that player.
+
 ## 1.36.0 (17 December 2026)
 
 - Match photos behind a graphic (results, debuts, milestones) and photo-led results now show the whole photo, not a zoomed-in crop: a blurred copy of it fills the space around it.
