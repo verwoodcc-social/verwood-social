@@ -57,7 +57,7 @@ DEFAULTS = {
     "group_results": {"enabled": False, "min_matches": 3},
     "debuts": {"enabled": False, "club_debuts": True, "adult_debuts": True, "first_season": 2016,
                "exclude_teams": "", "max_per_match": 4},
-    "photo_results": {"enabled": False, "days_after": 3, "follow_up": True, "photos_from": "",
+    "photo_results": {"enabled": False, "style": "lead", "days_after": 3, "follow_up": True, "photos_from": "",
                       "junior_names_in_caption": True},
     "awards": {"enabled": False, "weekly": True, "monthly": True, "week_day": "tuesday", "month_day": 1,
                "months": [5, 6, 7, 8], "min_points": 50, "exclude_teams": "",
@@ -323,6 +323,8 @@ def validate(cfg):
         problems.append("game_off → exclude_teams: that pattern isn't valid.")
     if p.get("approval") not in ("review", "automatic"):
         problems.append("posts → approval: use review or automatic.")
+    if str((cfg.get("photo_results") or {}).get("style", "lead")).lower() not in ("lead", "background"):
+        problems.append("photo_results → style: use lead (the photo is the post) or background (behind the usual graphic).")
     ps = cfg.get("photo_store") or {}
     if ps.get("source") not in ("github", "sharepoint"):
         problems.append("photo_store → source: use sharepoint or github.")

@@ -31,6 +31,12 @@ def _photo(photos, rel):
     return f if f.is_file() else None
 
 
+def background_style(cfg, team):
+    """photo_results → style: background puts the game's photo behind the usual result graphic (with top
+    batting and bowling). Junior teams always keep the photo-led style, which shows no names on the graphic."""
+    return str(cfg["photo_results"].get("style", "lead")).lower() == "background" and not cfg.is_junior(team)
+
+
 def lead(cfg, made, photos, used):
     """Give today's result posts a photo from the game when there is one.
     used: {match id: {"photo": path in match-photos, "how": "lead" | "follow"}} (state → photo_results)."""
@@ -47,8 +53,11 @@ def lead(cfg, made, photos, used):
             f = fresh_photo(cfg, photos, d["team"], d["date_obj"], _taken(used))
         if f:
             used[mid] = {"photo": str(f.relative_to(photos.root)), "how": "lead"}
-            d["lead_photo"] = str(f)
-            p["caption"] = _no_names(cfg, d, p["caption"])
+            if background_style(cfg, d["team"]):
+                d["bg_photo"] = str(f)  # behind the usual graphic, darkened, like the debut posts
+            else:
+                d["lead_photo"] = str(f)
+                p["caption"] = _no_names(cfg, d, p["caption"])
 
 
 def follow_ups(cfg, pc, photos, state, today, made_keys):

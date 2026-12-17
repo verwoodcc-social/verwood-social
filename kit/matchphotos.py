@@ -103,6 +103,8 @@ def add_backgrounds(cfg, made, photos, today):
         d, kind = p["data"], p["kind"]
         if kind not in use:
             continue
+        if d.get("bg_photo") or d.get("lead_photo"):
+            continue  # already has a photo from the game
         if kind in ("milestone", "award") and d.get("photo_path"):
             continue  # a player photo is already the star of the graphic
         if kind in ("roundup", "countdown"):

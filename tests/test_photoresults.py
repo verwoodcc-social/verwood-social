@@ -57,3 +57,23 @@ def test_junior_names_can_be_left_out_of_caption(verwood, pc, tmp_path):
     post = {"kind": "match", "data": card, "caption": cap}
     PR.lead(verwood, [post], MatchPhotos(tmp_path), {})
     assert post["data"]["lead_photo"] and P.perf_line(card) not in post["caption"]
+
+
+def test_background_style_puts_game_photo_behind_graphic(verwood, pc, tmp_path):
+    from kit.matchphotos import add_backgrounds
+    verwood["photo_results"].update(enabled=True, style="background", days_after=3)
+    photo(tmp_path, "1st XI", "game.jpg", (2026, 10, 26))
+    photo(tmp_path, "Club", "club.jpg", (2026, 1, 1))
+    card = P.match_card(verwood, pc.match_detail("7700001"))
+    cap = P.caption_match(verwood, card)
+    post = {"key": "match-7700001", "kind": "match", "data": card, "caption": cap}
+    PR.lead(verwood, [post], MatchPhotos(tmp_path), {})
+    assert "lead_photo" not in card and card["bg_photo"].endswith("game.jpg") and post["caption"] == cap
+    add_backgrounds(verwood, [post], MatchPhotos(tmp_path), date(2026, 10, 27))
+    assert card["bg_photo"].endswith("game.jpg")                         # not swapped for a rotation photo
+    # junior teams keep the photo-led style (no names on the graphic)
+    jcard = {**P.match_card(verwood, pc.match_detail("7700001")), "team": "Under 13", "date_obj": date(2026, 10, 26)}
+    photo(tmp_path, "Under 13", "g.jpg", (2026, 10, 26))
+    jpost = {"kind": "match", "data": jcard, "caption": P.caption_match(verwood, jcard)}
+    PR.lead(verwood, [jpost], MatchPhotos(tmp_path), {})
+    assert jcard.get("lead_photo") and "bg_photo" not in jcard

@@ -1,5 +1,9 @@
 # What's new
 
+## 1.35.0 (17 December 2026)
+
+- Results with a photo from the game now keep the usual graphic (score, top batting and bowling) with the photo darkened behind it, like the debut posts, instead of the photo being the whole post (club.yml → photo_results → style: background; use lead for the old look). Junior teams keep the photo-led look, which shows no names on the graphic. "From the game" follow-up posts are unchanged.
+
 ## 1.34.0 (14 December 2026)
 
 - The kit can be started on time from outside GitHub: an issue titled "Run posts…" (opened by the club's own account, e.g. from a Power Automate scheduled flow) starts a full Make posts run, and "Run evening Stories…" starts Evening Stories. The issue is closed when the run finishes. GitHub's own schedule stays as a backup; nothing is posted twice.
