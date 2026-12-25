@@ -334,7 +334,7 @@ def cmd_announce(args, root=C.ROOT, gh=None, meta=None, now=None):
         log.warning("Couldn't check earlier post records: %s", e)
         known = {}
     for p in pending:
-        if hold and not p.get("stories_only"):
+        if hold and not p.get("stories_only") and auto and not p.get("review"):  # previews are opened straight away
             rep.add(f"- ⏰ **{p['title']}** is ready and goes out at {cfg['posts']['post_from']} "
                     f"(club.yml → posts → post_from).")
             continue

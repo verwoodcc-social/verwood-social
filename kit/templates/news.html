@@ -18,10 +18,24 @@
 .story .nw-fact { font-size: 42px; }
 .story .nw-blurb { font-size: 38px; }
 .nw-today .nw-head { font-size: 120px; }
+/* Several photos: a grid under the headline instead of one photo behind it */
+.nw-grid { flex: 1; min-height: 0; margin-top: 34px; display: grid; gap: 10px; border-radius: 18px; overflow: hidden; }
+.nw-grid div { background-size: cover; background-position: 50% 35%; min-height: 0; }
+.nw-grid.n2 { grid-template-columns: 1fr 1fr; }
+.nw-grid.n3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; } .nw-grid.n3 div:first-child { grid-row: span 2; }
+.nw-grid.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.nw-grid.n5 { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; }
+.nw-grid.n5 div { grid-column: span 2; } .nw-grid.n5 div:nth-child(-n+2) { grid-column: span 3; }
+.nw-grid.n6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+.collage .nw-body { flex: 0 0 auto; justify-content: flex-start; }
+.collage .nw-head { margin-top: 22px; }
+.collage .nw-blurb { margin-top: 18px; font-size: 30px; }
+.story .collage .nw-body { margin-top: 30px; }
+.story .nw-grid { flex: 0 0 700px; margin-bottom: 30px; }
 </style></head>
 <body>
 {% set n = m.headline|length %}
-<div class="card {{ 'has-photo' if photo }} {{ 'nw-today' if m.today }}">
+<div class="card {{ 'has-photo' if photo }} {{ 'nw-today' if m.today }} {{ 'collage' if collage }}">
   {% include "_photo.html" %}
   <div class="head">
     <img class="badge" src="{{ badge }}">
@@ -39,6 +53,7 @@
     {% endif %}
     {% if m.blurb and not m.today %}<div class="nw-blurb">{{ m.blurb }}</div>{% endif %}
   </div>
+  {% if collage %}<div class="nw-grid n{{ collage|length }}">{% for c in collage %}<div style="background-image:url('{{ c }}')"></div>{% endfor %}</div>{% endif %}
 {% if story and wording.story_cta %}<div class="cta">{{ wording.story_cta }}</div>{% endif %}
 {% include "_foot.html" %}
 </div>

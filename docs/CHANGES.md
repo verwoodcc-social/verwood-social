@@ -1,5 +1,10 @@
 # What's new
 
+## 1.38.0 (25 December 2026)
+
+- Club news can show several photos: a grid of up to 6 under the headline instead of one photo behind it (data → collage).
+- Fix: a club news preview made before 10:00 was held like a feed post and never opened. Previews are now opened straight away; only automatic posts wait for 10:00.
+
 ## 1.37.0 (17 December 2026)
 
 - Results with a photo from the game: the whole photo at the top, then top batting and bowling (two each) and the score, so the photo isn't covered. Adult teams only; junior teams keep no names on the graphic. This is now the club's setting (photo_results → style: lead) instead of the darkened background.

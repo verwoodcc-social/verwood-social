@@ -66,11 +66,14 @@ def _common(cfg, kind, data=None):
     b = cfg["branding"]
     bg = (data or {}).get("bg_photo")
     photo = Path(bg) if bg and Path(bg).exists() else cfg.background_for(kind)
+    if (data or {}).get("collage"):
+        photo = None  # several photos: shown in a grid instead of one behind the text
     sponsor_logo = cfg.image("sponsor_logo")
     return {
         "css": _css(cfg), "badge": _data_uri(cfg.badge_path(), max_px=400),
         "photo": _data_uri(photo, max_px=1600) if photo else "",
         "photo_full": bool(bg and Path(bg).exists()),  # a match photo: show all of it, not cropped to fill
+        "collage": [_data_uri(c, max_px=1200) for c in ((data or {}).get("collage") or [])[:6] if Path(c).exists()],
         "club": {"name": cfg["club"]["name"], "short_name": cfg.short_name,
                  "handle": cfg["club"].get("handle", ""), "website": cfg["club"].get("website", "")},
         "sponsor": {"logo": _data_uri(sponsor_logo, max_px=600) if sponsor_logo else "",
