@@ -87,6 +87,9 @@ def due_jobs(cfg, today, only=None):
         jobs.append(only)
     elif not only:
         jobs += [f"award-{w}" for w in aw_due(cfg, today)]
+    from .seasonal import due as xmas_due
+    if only == "christmas" or (not only and xmas_due(cfg, today)):
+        jobs.append("christmas")
     from .countdown import due as cd_due
     if only == "countdown" or (not only and cd_due(cfg, today)):
         jobs.append("countdown")
@@ -192,6 +195,9 @@ def cmd_make(args, root=C.ROOT, pc=None, renderer=None, gh=None, now=None):
             save_state(root, state)
             (made.append(p) if p else notes.append(f"No player of the {which} (no games, or nobody reached "
                                                    f"{cfg['awards']['min_points']} points)."))
+    if "christmas" in jobs:
+        from .seasonal import christmas_post
+        made.append(christmas_post(cfg, root / "player-photos", today))
     if "countdown" in jobs:
         from .countdown import countdown_post
         p = countdown_post(cfg, pc, today)
@@ -1292,7 +1298,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")
     m.add_argument("--today")
-    m.add_argument("--only", choices=["fixtures", "roundup", "matches", "debuts", "matchday", "game-off", "throwback", "countdown", "award-week", "award-month", "leaderboards", "tables", "season",
+    m.add_argument("--only", choices=["fixtures", "roundup", "matches", "debuts", "matchday", "game-off", "throwback", "christmas", "countdown", "award-week", "award-month", "leaderboards", "tables", "season",
                                          "season-fixtures", "all-due"])
     a = sub.add_parser("announce")
     a.add_argument("--sha", required=True)

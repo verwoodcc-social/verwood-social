@@ -313,6 +313,17 @@ awards:
   exclude_teams: ""
   points: {fifty: 15, hundred: 30, wicket: 20, wicket_low: 5, five_for: 20, catch: 10, win: 5}
 
+# Christmas: a "Merry Christmas" post on 25 December every year, at 10:00 with the morning posts, with a grid of
+# up to 6 photos from the photo store (one per team folder where possible, newest first). {short_name}, {club},
+# {year} and {next_year} are filled in. Leave caption empty for the standard thank-you message.
+christmas:
+  enabled: true
+  date: "12-25"
+  headline: "Merry Christmas from Verwood CC"
+  strap: "Thank you to every player, volunteer, parent and supporter"
+  photos: 5
+  caption: ""
+
 # Countdown to the new season: posts on these days before the first outdoor senior game (read from the
 # Play-Cricket fixtures, so nothing to set each year), from March. A club photo goes behind it when there is one.
 countdown:

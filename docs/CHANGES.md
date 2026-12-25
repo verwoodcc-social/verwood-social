@@ -1,5 +1,9 @@
 # What's new
 
+## 1.39.0 (25 December 2026)
+
+- A Christmas post goes out on 25 December every year at 10:00, automatically: "Merry Christmas from Verwood CC" with a thank-you message and a grid of up to 5 photos from the photo store, one per team folder where possible, newest first (club.yml → christmas). Actions → Make posts → "christmas" makes it by hand. 2026's was posted by hand, so the first automatic one is 25 December 2027.
+
 ## 1.38.0 (25 December 2026)
 
 - Club news can show several photos: a grid of up to 6 under the headline instead of one photo behind it. Attach several photos to the form, or name photos already in the SharePoint store, one per line (e.g. Indoor B/Indoor B 1.jpeg).
