@@ -531,22 +531,31 @@ def cmd_news(args, root=C.ROOT, gh=None, renderer=None, session=None):
     today = today_for(cfg, getattr(args, "today", None))
     form = N.parse_form(issue.get("body", ""))
     photo = None
-    url = N.photo_url(N.field(form, "photo"))
+    answer = N.field(form, "photo")
+    urls = N.photo_urls(answer)
     tmp = root / "player-photos" / ".news"
-    if url:
+    chosen = []
+    for url in urls[:6]:
         try:
-            photo = N.download_photo(url, session or requests.Session(), tmp)
+            f = N.download_photo(url, session or requests.Session(), tmp)
         except Exception:
-            photo = None
-        if not photo:
-            gh.comment(args.issue, "⚠️ I couldn't open the attached photo, so the graphic uses a club photo instead.")
-    if not photo and "news" in cfg["match_photos"]["use_for"]:
+            f = None
+        if f:
+            chosen.append(f)
+    if urls and not chosen:
+        gh.comment(args.issue, "⚠️ I couldn't open the attached photo, so the graphic uses a club photo instead.")
+    chosen += N.store_photos(answer, root / "player-photos")[:6 - len(chosen)]
+    collage = chosen if len(chosen) > 1 else []
+    photo = chosen[0] if len(chosen) == 1 else None
+    if not photo and not collage and "news" in cfg["match_photos"]["use_for"]:
         state = load_state(root)
         photo = MatchPhotos(root / "player-photos", state.setdefault("match_photos_used", {})).pick(
             cfg, "", f"news-{args.issue}", today, any_folder=True)
         save_state(root, state)
     try:
         post = N.build(cfg, form, args.issue, today, photo)
+        if collage:
+            post["data"]["collage"] = [str(f) for f in collage]
     except N.FormError as e:
         gh.comment(args.issue, f"⚠️ {e}\n\nEdit the form to fix it and I'll try again.")
         rep.add(f"❌ {e}")

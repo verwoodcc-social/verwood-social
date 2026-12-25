@@ -94,6 +94,36 @@ def photo_url(text):
     return None
 
 
+def photo_urls(text):
+    """Every GitHub-upload image URL in the Photo answer, in order."""
+    out = []
+    for u in re.findall(r"!\[[^\]]*\]\((\S+?)\)|<img[^>]+src=\"([^\"]+)\"", text or ""):
+        url = next(x for x in u if x)
+        host = urlparse(url).hostname or ""
+        if urlparse(url).scheme == "https" and any(host == h or host.endswith("." + h) for h in PHOTO_HOSTS):
+            out.append(url)
+    return out
+
+
+def store_photos(text, root):
+    """Photos from the SharePoint store named in the Photo answer, one per line, as 'file name' or
+    'Team folder/file name' (as they appear in SharePoint → Social media photos → match-photos)."""
+    base = Path(root) / "match-photos"
+    if not base.is_dir():
+        return []
+    files = [f for f in base.rglob("*") if f.is_file()]
+    out = []
+    for line in (text or "").splitlines():
+        want = line.strip().strip("-*• ").strip().lower()
+        if not want or "://" in want or want.startswith(("!", "<")):
+            continue
+        hit = next((f for f in files if str(f.relative_to(base)).lower() == want), None) or \
+            next((f for f in files if f.name.lower() == want), None)
+        if hit and hit not in out:
+            out.append(hit)
+    return out
+
+
 def download_photo(url, session, folder):
     """Save an attached photo for drawing into the graphic. Returns a path, or None if it isn't an image."""
     from PIL import Image

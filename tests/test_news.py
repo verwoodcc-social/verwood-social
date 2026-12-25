@@ -129,3 +129,13 @@ def test_edited_form_replaces_old_preview(club_root):
         R.cmd_announce(Namespace(sha="abc"), root=club_root, gh=gh)
     previews = [i for i in gh.issues if i != n]
     assert [gh.issues[i]["state"] for i in previews] == ["closed", "open"]
+
+
+def test_store_photos_named_in_photo_answer(tmp_path):
+    from kit import news as N
+    d = tmp_path / "match-photos" / "Indoor B"
+    d.mkdir(parents=True)
+    (d / "Indoor B 1.jpeg").write_bytes(b"x")
+    (d / "Indoor B 2.jpeg").write_bytes(b"x")
+    got = N.store_photos("Indoor B/Indoor B 2.jpeg\n- indoor b 1.jpeg\nnot there.jpg\n![x](https://a/b.png)", tmp_path)
+    assert [f.name for f in got] == ["Indoor B 2.jpeg", "Indoor B 1.jpeg"]

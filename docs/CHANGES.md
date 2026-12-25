@@ -2,7 +2,7 @@
 
 ## 1.38.0 (25 December 2026)
 
-- Club news can show several photos: a grid of up to 6 under the headline instead of one photo behind it (data → collage).
+- Club news can show several photos: a grid of up to 6 under the headline instead of one photo behind it. Attach several photos to the form, or name photos already in the SharePoint store, one per line (e.g. Indoor B/Indoor B 1.jpeg).
 - Fix: a club news preview made before 10:00 was held like a feed post and never opened. Previews are now opened straight away; only automatic posts wait for 10:00.
 
 ## 1.37.0 (17 December 2026)

@@ -69,7 +69,7 @@ body:
     id: photo
     attributes:
       label: Photo
-      description: Optional. Drag a photo into this box (or tap to attach one). Without one, a club photo is used.
+      description: Optional. Drag a photo into this box (or tap to attach one), or several for a photo grid (up to 6). You can also name photos already in SharePoint → Social media photos → match-photos, one per line (e.g. Indoor B/Indoor B 1.jpeg). Without one, a club photo is used.
   - type: checkboxes
     id: ok
     attributes:
